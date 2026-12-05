@@ -8,6 +8,7 @@ import { ValidatedForm } from './ValidatedForm';
 import React, { useState, useEffect, useId } from "react";
 import { ContentItem, ContentType } from "../types";
 import { useKult } from "../providers";
+import { getLocalDateKey } from "../utils/contentDates";
 import { Dialog, DialogActions } from './Dialog';
 import { Trash2, ChevronDown, Calendar, Star, Heart, Hourglass } from "lucide-react";
 
@@ -72,7 +73,7 @@ export const ContentItemModal: React.FC<ContentItemModalProps> = ({
         setTypeId(defaultType);
         setAuthor("");
         setPublishedDate("");
-        setAddedDate(new Date().toISOString().split("T")[0]);
+        setAddedDate(getLocalDateKey());
         setStatus("to_complete");
         setCompletedDate("");
         setNote("");
@@ -87,7 +88,7 @@ export const ContentItemModal: React.FC<ContentItemModalProps> = ({
   // Adjust completed date when status becomes completed
   useEffect(() => {
     if (status === "completed" && !completedDate) {
-      setCompletedDate(new Date().toISOString().split("T")[0]);
+      setCompletedDate(getLocalDateKey());
     } else if (status !== "completed") {
       setCompletedDate("");
     }

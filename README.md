@@ -95,6 +95,8 @@ Aucun script `npm test` n’est défini actuellement ; les contrôles disponible
 
 La priorité effective combine la priorité, la motivation, la préférence pour les contenus courts, la fraîcheur depuis l’ajout et l’ancienneté du backlog. Les pondérations se règlent dans les paramètres. Le score est calculé dans `src/utils/formula.ts` et affiché avec une décimale.
 
+Les dates d’ajout et de fin sont des jours civils locaux. Le formulaire et la complétion rapide renseignent la date locale, et les calculs d’âge et de moyenne mensuelle utilisent le jour enregistré.
+
 L’export disponible dans les paramètres est un CSV. L’application ne propose actuellement pas de restauration de sauvegarde JSON.
 
 ## Chargement et données initiales

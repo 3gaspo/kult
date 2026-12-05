@@ -6,6 +6,7 @@ import { formatNumber } from '@3gaspo/app-ui/formats';
 
 import React, { useState, useMemo } from "react";
 import { useKult } from "../providers";
+import { parseContentDate } from "../utils/contentDates";
 import { ChevronDown, BarChart3, TrendingUp, Inbox, CheckSquare, Activity, Flame } from "lucide-react";
 
 export const StatisticsPage: React.FC = () => {
@@ -102,7 +103,7 @@ export const StatisticsPage: React.FC = () => {
 
     // Parse dates
     const dates = matchingCompleted
-      .map((item) => (item.completedDate ? new Date(item.completedDate) : null))
+      .map((item) => (item.completedDate ? parseContentDate(item.completedDate) : null))
       .filter((d): d is Date => d !== null && !isNaN(d.getTime()))
       .sort((a, b) => a.getTime() - b.getTime());
 
@@ -155,9 +156,7 @@ export const StatisticsPage: React.FC = () => {
     if (activeMonths <= 0) return 0;
 
     // Count completions of selected type in this active range
-    const completionsInPeriod = matchingCompleted.filter((item) => {
-      if (!item.completedDate) return false;
-      const date = new Date(item.completedDate);
+    const completionsInPeriod = dates.filter((date) => {
       const year = date.getFullYear();
       const month = date.getMonth();
 

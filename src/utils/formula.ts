@@ -4,27 +4,19 @@
  */
 
 import { UserSettings } from "../types";
+import { getLocalDateKey, parseContentDate } from "./contentDates";
 
 /**
  * Calculates the number of days between a given ISO date (YYYY-MM-DD) and today.
  */
-export function getDaysSinceAdded(addedDateStr: string): number {
-  if (!addedDateStr) return 0;
-  try {
-    const addedDate = new Date(addedDateStr);
-    if (isNaN(addedDate.getTime())) return 0;
-    
-    const today = new Date();
-    // Normalize both to UTC midnight to avoid timezone shift errors
-    const d1 = Date.UTC(addedDate.getFullYear(), addedDate.getMonth(), addedDate.getDate());
-    const d2 = Date.UTC(today.getFullYear(), today.getMonth(), today.getDate());
-    
-    const diffMs = d2 - d1;
-    const diffDays = Math.floor(diffMs / (1000 * 60 * 60 * 24));
-    return Math.max(0, diffDays);
-  } catch (error) {
-    return 0;
-  }
+export function getDaysSinceAdded(addedDateStr: string, today = new Date()): number {
+  const addedDate = parseContentDate(addedDateStr);
+  if (!Number.isFinite(addedDate.getTime())) return 0;
+
+  // Count civil days so changes to the clock do not affect the score.
+  const added = Date.parse(`${getLocalDateKey(addedDate)}T00:00:00Z`);
+  const current = Date.parse(`${getLocalDateKey(today)}T00:00:00Z`);
+  return Math.max(0, (current - added) / (1000 * 60 * 60 * 24));
 }
 
 /**
@@ -45,7 +37,7 @@ export function calculateEffectivePriority(
   const p = params.priority !== undefined && !isNaN(params.priority) ? params.priority : 3;
   const pl = params.pleasure !== undefined && !isNaN(params.pleasure) ? params.pleasure : 3;
   const len = params.length !== undefined && !isNaN(params.length) ? params.length : 3;
-  const addedDate = params.addedDate || new Date().toISOString().split("T")[0];
+  const addedDate = params.addedDate || getLocalDateKey();
 
   const priorityScore = p / 5;
   const pleasureScore = pl / 5;

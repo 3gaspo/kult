@@ -11,6 +11,7 @@ import { useKult } from "../providers";
 import { ContentItem, ContentType } from "../types";
 import { ContentItemModal } from "../components/ContentItemModal";
 import { FloatingAddButton } from '../components/FloatingAddButton';
+import { getLocalDateKey } from "../utils/contentDates";
 import { Play, CheckCircle2, Bookmark, Flame, Star, Heart, Hourglass, Edit3, Calendar } from "lucide-react";
 
 export const HomePage: React.FC = () => {
@@ -62,7 +63,7 @@ export const HomePage: React.FC = () => {
   const handleMarkCompleted = async (itemId: string) => {
     await updateItem(itemId, {
       status: "completed",
-      completedDate: new Date().toISOString().split("T")[0],
+      completedDate: getLocalDateKey(),
     });
   };
 
