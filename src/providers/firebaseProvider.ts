@@ -4,6 +4,7 @@
  */
 
 import { DEFAULT_THEME } from "@3gaspo/app-ui/themePreference";
+import { clearAccountOnboarding, startAccountOnboarding } from '@3gaspo/app-ui/accountOnboarding';
 import {
   signInWithEmailAndPassword,
   createUserWithEmailAndPassword,
@@ -100,7 +101,7 @@ export class FirebaseAuthProvider implements IAuthProvider {
           error.code === "auth/wrong-password"
         ) {
           try {
-            await createUserWithEmailAndPassword(auth, email, password);
+            await this.signUp(email, password);
             return;
           } catch (signUpError: any) {
             console.error("Auto sign-up in dev mode failed: ", signUpError);
@@ -122,7 +123,8 @@ export class FirebaseAuthProvider implements IAuthProvider {
   async signUp(email: string, password: string): Promise<void> {
     if (!auth) throw new Error("Firebase Auth is not available");
     try {
-      await createUserWithEmailAndPassword(auth, email, password);
+      const { user } = await createUserWithEmailAndPassword(auth, email, password);
+      startAccountOnboarding(user.uid);
     } catch (error: any) {
       let msg = error.message || "Registration failed";
       if (error.code === "auth/email-already-in-use") {
@@ -139,6 +141,7 @@ export class FirebaseAuthProvider implements IAuthProvider {
   async signOut(): Promise<void> {
     if (!auth) return;
     await fbSignOut(auth);
+    clearAccountOnboarding();
   }
 
   resetPassword = async (email: string) => {

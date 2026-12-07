@@ -4,6 +4,7 @@
  */
 
 import { appStorage, guestUser, isGuestSession } from '@3gaspo/app-ui/guestSession';
+import { clearAccountOnboarding, startAccountOnboarding } from '@3gaspo/app-ui/accountOnboarding';
 import { AuthUser, ContentItem, ContentType, UserSettings, DEFAULT_FORMULA_WEIGHTS, DEFAULT_CONTENT_TYPES } from "../types";
 import { DEFAULT_THEME } from "@3gaspo/app-ui/themePreference";
 import { IAuthProvider, IDataProvider } from "./types";
@@ -115,12 +116,14 @@ export class LocalAuthProvider implements IAuthProvider {
     const loggedUser: AuthUser = { uid, email: cleanEmail };
     this.user = loggedUser;
     appStorage.setItem(KEY_CURRENT_USER, JSON.stringify(loggedUser));
+    startAccountOnboarding(uid);
     this.notify();
   }
 
   async signOut(): Promise<void> {
     this.user = null;
     appStorage.removeItem(KEY_CURRENT_USER);
+    clearAccountOnboarding();
     this.notify();
   }
 }
